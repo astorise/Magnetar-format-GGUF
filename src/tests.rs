@@ -205,6 +205,9 @@ fn every_supported_ggml_type_round_trips() {
         (8, ModelDType::Q8, 34, vec![32]),
         (12, ModelDType::Q4K, 144, vec![256]),
         (13, ModelDType::Q5K, 176, vec![256]),
+        (29, ModelDType::Iq1M, 56, vec![256]),
+        // Strata's own type: 64 values in 18 bytes.
+        (42, ModelDType::Q2, 18, vec![64]),
     ];
     for (ggml_type, expected_dtype, byte_size, dimensions) in cases {
         let tensors = [TestTensor {
@@ -218,6 +221,41 @@ fn every_supported_ggml_type_round_trips() {
             .unwrap_or_else(|error| panic!("ggml_type {ggml_type} expected to parse, got {error}"));
         assert_eq!(artifact.tensors[0].storage_dtype, *expected_dtype);
         assert_eq!(artifact.tensors[0].size_bytes, Some(*byte_size));
+    }
+}
+
+/// A tensor of Strata's `Q2_0` (type 42) or `IQ1_M` (29) declares the format
+/// and the block it was read with, and a row that is not whole blocks is
+/// refused.
+#[test]
+fn iq1_m_and_q2_0_carry_their_blocks() {
+    for (ggml_type, format, elements, bytes) in [
+        (42_u32, ModelQuantizationFormat::GgufQ2, 64_u64, 18_u64),
+        (29, ModelQuantizationFormat::GgufIq1M, 256, 56),
+    ] {
+        let tensors = [TestTensor {
+            name: "t",
+            dimensions: vec![2 * elements],
+            ggml_type,
+            data: vec![0u8; 2 * bytes as usize],
+        }];
+        let artifact = parse(&build_gguf(3, &[], &tensors, 32)).unwrap();
+        let quantization = artifact.tensors[0].quantization.as_ref().unwrap();
+        assert_eq!(quantization.format, format);
+        assert_eq!(quantization.group_size, Some(elements as u32));
+        assert_eq!(quantization.block_size, Some(bytes as u32));
+        assert_eq!(artifact.tensors[0].size_bytes, Some(2 * bytes));
+
+        let ragged = [TestTensor {
+            name: "t",
+            dimensions: vec![elements + 32],
+            ggml_type,
+            data: vec![0u8; 2 * bytes as usize],
+        }];
+        assert!(
+            parse(&build_gguf(3, &[], &ragged, 32)).is_err(),
+            "{format:?}"
+        );
     }
 }
 
