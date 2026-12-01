@@ -527,7 +527,21 @@ fn dtype_layout_for_ggml_type(ggml_type: u32) -> Option<DTypeLayout> {
         26 => Some(unquantized(ModelDType::I32, 4)),
         27 => Some(unquantized(ModelDType::I64, 8)),
         28 => Some(unquantized(ModelDType::F64, 8)),
+        29 => Some(quantized(
+            ModelDType::Iq1M,
+            ModelQuantizationFormat::GgufIq1M,
+            256,
+            56,
+        )),
         30 => Some(unquantized(ModelDType::Bf16, 2)),
+        // Strata's own type (not llama.cpp's): 64 values in 18 bytes, an
+        // `f16` scale and two bits per value, `(code - 1) * scale`.
+        42 => Some(quantized(
+            ModelDType::Q2,
+            ModelQuantizationFormat::GgufQ2,
+            64,
+            18,
+        )),
         _ => None,
     }
 }
