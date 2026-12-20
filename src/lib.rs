@@ -1,4 +1,4 @@
-//! Real GGUF file parsing, normalized into `magnetar-runtime`'s generic
+//! Real GGUF file parsing, normalized into `magnetar-model`'s generic
 //! Model Artifact types ([`ModelTensorMetadata`], [`ModelDType`],
 //! [`ModelQuantization`]/[`ModelQuantizationFormat`]). No GGUF-specific
 //! type describing tensor data crosses this crate's public boundary
@@ -49,7 +49,7 @@
 //! `metadata_kv_count`, an array's declared length) before that many bytes
 //! have actually been confirmed present in the file.
 
-use magnetar_runtime::model::{
+use magnetar_model::model::{
     ModelDType, ModelDigest, ModelQuantization, ModelQuantizationFormat, ModelTensorMetadata,
 };
 use std::collections::BTreeMap;
@@ -96,7 +96,7 @@ pub struct GgufArtifact {
 }
 
 /// A GGUF metadata value, generic over GGUF's own typed key-value encoding.
-/// Not a `magnetar-runtime` type: no generic Model Artifact equivalent
+/// Not a `magnetar-model` type: no generic Model Artifact equivalent
 /// exists for arbitrary format-specific metadata yet.
 #[derive(Clone, Debug, PartialEq)]
 pub enum GgufMetadataValue {
