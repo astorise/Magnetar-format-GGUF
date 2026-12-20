@@ -67,11 +67,11 @@ overflow/panic safety, corpus/fuzz coverage). `model-format-roadmap`'s
 "GGUF Support" requirement records that support as implemented for its
 supported subset, not aspirational, as of this crate.
 
-## Relationship to magnetar-runtime
+## Relationship to magnetar-model
 
-This crate depends only on `magnetar-runtime`'s public `model` module types
-(`formats/gguf -> magnetar-runtime`, never the reverse) -- `magnetar-runtime`
-compiling and testing cleanly without this crate present, and never
+This crate depends only on `magnetar-model`'s public `model` module types
+(`formats/gguf -> magnetar-model`, never the reverse) -- `magnetar-model`
+(and `magnetar-runtime`) compiling and testing cleanly without this crate present, and never
 appearing in its own dependency graph, is verified by a static CI guard
 (`.github/workflows/quality.yml`'s `submodule-integration` job). It is
 pinned into the main [Magnetar](https://github.com/astorise/Magnetar)
